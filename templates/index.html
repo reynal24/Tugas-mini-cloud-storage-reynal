@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Cloud Storage</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f4f8;
+            color: #333;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background: #1a73e8;
+            color: white;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .navbar h1 { font-size: 22px; }
+        .navbar a {
+            background: white;
+            color: #1a73e8;
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .navbar a:hover { background: #e8f0fe; }
+
+        /* MAIN */
+        .container { max-width: 1000px; margin: 32px auto; padding: 0 16px; }
+
+        .stats {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .stats span { font-size: 28px; }
+        .stats h2 { font-size: 18px; color: #555; }
+        .stats strong { color: #1a73e8; }
+
+        /* TABLE */
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #eee;
+            font-size: 16px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #f8f9fa; }
+        th {
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 13px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td { padding: 14px 20px; border-top: 1px solid #f0f0f0; font-size: 14px; }
+        tr:hover td { background: #f8fbff; }
+
+        .file-icon { font-size: 20px; margin-right: 8px; }
+        .file-name { font-weight: 500; }
+
+        .badge {
+            background: #e8f0fe;
+            color: #1a73e8;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            text-decoration: none;
+            display: inline-block;
+            margin-right: 4px;
+        }
+        .btn-download { background: #1a73e8; color: white; }
+        .btn-download:hover { background: #1558b0; }
+        .btn-delete { background: #fce8e6; color: #d93025; }
+        .btn-delete:hover { background: #fad2cf; }
+
+        .empty {
+            text-align: center;
+            padding: 60px 20px;
+            color: #aaa;
+        }
+        .empty span { font-size: 60px; display: block; margin-bottom: 12px; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <h1>☁️ Mini Cloud Storage</h1>
+    <a href="/upload">+ Upload File</a>
+</nav>
+
+<div class="container">
+    <div class="stats">
+        <span>📂</span>
+        <h2>Total File: <strong>{{ files|length }}</strong></h2>
+    </div>
+
+    <div class="card">
+        <div class="card-header">📋 Daftar File</div>
+
+        {% if files %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Nama File</th>
+                    <th>Ukuran</th>
+                    <th>Tipe</th>
+                    <th>Tanggal Upload</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in files %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <span class="file-icon">📄</span>
+                        <span class="file-name">{{ file.file_name }}</span>
+                    </td>
+                    <td>{{ file.file_size }}</td>
+                    <td><span class="badge">{{ file.file_type or 'unknown' }}</span></td>
+                    <td>{{ file.upload_date.strftime('%d %b %Y, %H:%M') }}</td>
+                    <td>
+                        <a href="/download/{{ file.id }}" class="btn btn-download" target="_blank">⬇ Download</a>
+                        <form action="/delete/{{ file.id }}" method="POST" style="display:inline"
+                              onsubmit="return confirm('Hapus file {{ file.file_name }}?')">
+                            <button type="submit" class="btn btn-delete">🗑 Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">
+            <span>📭</span>
+            Belum ada file. <a href="/upload">Upload sekarang!</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
